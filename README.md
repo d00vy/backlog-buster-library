@@ -1,6 +1,6 @@
-# Backlog Buster 0.1.3
+# d00vy's Backlog Buster 0.1.3
 
-A small single-user game-library picker for people who want to play their games rather than just collect them. It groups same-title entries across Epic, GOG, Amazon and Steam, keeps manual progress separate from ownership and playtime, and rotates recommendations using browser-local history. Python standard library, SQLite-free atomic JSON storage, plain HTML/CSS/JavaScript; no runtime package installation.
+An independently built personal project: a small single-user game-library picker for people who want to play their games rather than just collect them. It groups same-title entries across Epic, GOG, Amazon and Steam, keeps manual progress separate from ownership and playtime, and rotates recommendations using browser-local history. Python standard library, SQLite-free atomic JSON storage, plain HTML/CSS/JavaScript; no runtime package installation.
 
 The original application code and documentation are licensed under MIT (see [LICENSE](LICENSE)). This package remains a private release candidate until explicitly published; Docker and browser CI must pass before public release.
 

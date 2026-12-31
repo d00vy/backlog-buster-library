@@ -67,7 +67,7 @@ class HttpIntegration(unittest.TestCase):
 
     def test_fresh_import_persist_and_revision(self):
         self.assertEqual(self.request("/health"), {"ok": True})
-        self.assertIn(b"Backlog Buster", self.request("/"))
+        self.assertIn(b"<h1>d00vy's Backlog Buster</h1>", self.request("/"))
         x = self.request("/api/state")
         self.assertEqual(x["catalog"]["games"], [])
         self.assertEqual(x["progress"], {})

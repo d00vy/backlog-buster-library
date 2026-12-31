@@ -1,6 +1,6 @@
 # Third-party notices
 
-Backlog Buster's original application code and documentation are licensed under
+The original application code and documentation of d00vy's Backlog Buster are licensed under
 MIT (see LICENSE). The following separate components are not relicensed:
 
 - The runtime uses the Python standard library in the official `python:3.13-slim`
