@@ -1,0 +1,31 @@
+# Standalone, single-user service. Keep the published port on loopback.
+services:
+  backlog:
+    build: .
+    image: backlog-buster:0.1.3
+    user: "10001:10001"
+    read_only: true
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      BACKLOG_BIND: "0.0.0.0"
+      BACKLOG_DATA: /data
+      BACKLOG_ALLOWED_HOSTS: "${BACKLOG_ALLOWED_HOSTS:-localhost,127.0.0.1}"
+      FGC_URL: "${FGC_URL:-}"
+      FGC_POLL_SECONDS: "${FGC_POLL_SECONDS:-86400}"
+    ports:
+      - "127.0.0.1:${BACKLOG_HOST_PORT:-8097}:8097"
+    volumes:
+      - backlog-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8097/health', timeout=3).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+volumes:
+  backlog-data:

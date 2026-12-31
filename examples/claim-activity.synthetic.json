@@ -1,0 +1,20 @@
+[
+  {
+    "service": "epic-games",
+    "title": "Midnight Cartographer",
+    "status": "claimed",
+    "at": "2026-01-01T00:00:00Z"
+  },
+  {
+    "service": "prime-gaming",
+    "title": "Puzzle Planet Sample",
+    "status": "claimed and redeemed",
+    "at": "2026-01-01T00:00:00Z"
+  },
+  {
+    "service": "gog",
+    "title": "Failed Demo",
+    "status": "failed",
+    "at": "2026-01-01T00:00:00Z"
+  }
+]

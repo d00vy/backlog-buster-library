@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "generated": "Synthetic demonstration; no real ownership data",
+  "sources": {
+    "Steam": {
+      "entries": 3,
+      "cache_modified": "demo"
+    },
+    "Epic": {
+      "entries": 2,
+      "cache_modified": "demo"
+    },
+    "GOG": {
+      "entries": 2,
+      "cache_modified": "demo"
+    },
+    "Amazon": {
+      "entries": 1,
+      "cache_modified": "demo"
+    }
+  },
+  "excluded": 0,
+  "games": [
+    {
+      "id": "demo-1",
+      "title": "Midnight Cartographer",
+      "store": "Steam",
+      "priority": "Should Definitely Play",
+      "tags": [
+        "Adventure",
+        "Short / Easy to Jump Into"
+      ],
+      "history": false,
+      "installed": null,
+      "playtime": 0
+    },
+    {
+      "id": "demo-2",
+      "title": "Midnight Cartographer",
+      "store": "Epic",
+      "priority": "Worth Trying",
+      "tags": [
+        "Adventure"
+      ],
+      "history": false,
+      "installed": null,
+      "playtime": null
+    },
+    {
+      "id": "demo-3",
+      "title": "Clockwork Orchard",
+      "store": "GOG",
+      "priority": "Should Definitely Play",
+      "tags": [
+        "Simulation",
+        "Big / Long-Term Game"
+      ],
+      "history": false,
+      "installed": null,
+      "playtime": null
+    },
+    {
+      "id": "demo-4",
+      "title": "Little Moon Express",
+      "store": "Steam",
+      "priority": "Should Definitely Play",
+      "tags": [
+        "Puzzle",
+        "Short / Easy to Jump Into"
+      ],
+      "history": false,
+      "installed": null,
+      "playtime": 35
+    },
+    {
+      "id": "demo-5",
+      "title": "Harbor Lantern",
+      "store": "Amazon",
+      "priority": "Worth Trying",
+      "tags": [
+        "Adventure"
+      ],
+      "history": false,
+      "installed": null,
+      "playtime": null
+    },
+    {
+      "id": "demo-6",
+      "title": "Paper Planets",
+      "store": "GOG",
+      "priority": "Maybe Someday",
+      "tags": [
+        "Puzzle"
+      ],
+      "history": false,
+      "installed": null,
+      "playtime": null
+    },
+    {
+      "id": "demo-7",
+      "title": "Signal in the Mist",
+      "store": "Steam",
+      "priority": "Worth Trying",
+      "tags": [
+        "Adventure"
+      ],
+      "history": false,
+      "installed": null,
+      "playtime": 85
+    },
+    {
+      "id": "demo-8",
+      "title": "Marble Factory",
+      "store": "Epic",
+      "priority": "Unranked",
+      "tags": [
+        "Simulation"
+      ],
+      "history": false,
+      "installed": null,
+      "playtime": null
+    }
+  ]
+}

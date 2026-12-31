@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+data/
+my-catalog.json
+*backup*.json
+*.sqlite*
+*.log
+.ci-venv/
