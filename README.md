@@ -2,7 +2,7 @@
 
 An independently built personal project: a small single-user game-library picker for people who want to play their games rather than just collect them. It groups same-title entries across Epic, GOG, Amazon and Steam, keeps manual progress separate from ownership and playtime, and rotates recommendations using browser-local history. Python standard library, SQLite-free atomic JSON storage, plain HTML/CSS/JavaScript; no runtime package installation.
 
-The original application code and documentation are licensed under MIT (see [LICENSE](LICENSE)). This package remains a private release candidate until explicitly published; Docker and browser CI must pass before public release.
+The original application code and documentation are licensed under MIT (see [LICENSE](LICENSE)). The standalone app does not include any user's library or claim data.
 
 ## Quick start
 
@@ -56,7 +56,7 @@ node test_persistence.js
 ```
 `test_http.py` starts a disposable loopback process with temporary data, checks fresh defaults, HTTP routes, merge-compatible state persistence after restart, validation, revision conflict, untrusted Host/Origin, server-owned claims, disabled polling and a local invalid-config failure. No user library, live FGC, or home network is contacted. Node tests run actual served page logic, including status, claims, import rank preservation, and rotation. Sample data are fictional; do not commit real catalog, backups or local configuration. An optional test-only real Chromium smoke is provided in `browser_smoke.py`. It creates a disposable loopback server and fictional test catalog, exercises the file chooser, rotating picks, manual status, repeat import, JSON download, startup and save failures, and persistence. Install Python Playwright 1.52.0 and its Chromium test browser in a separate environment, or use `CHROMIUM_PATH=/path/to/chromium python3 browser_smoke.py` with an existing compatible browser. The app itself does not require Playwright.
 
-The manually triggered **Release CI (isolated)** GitHub Actions workflow runs the same unit and JavaScript regressions on a standard Ubuntu runner, builds a fresh standalone Docker Compose container, verifies health, user, read-only filesystem, loopback binding, disabled FGC and named volume, runs the real browser smoke, forcibly recreates the container and verifies the same volume preserved the state. All data are invented and the isolated Compose project is removed at the end. There is no automatic CI trigger: start a run only when included CI allowance is confirmed. No production deployment, private app data, integration secrets, or public listener is used. This workflow is prepared but not yet executed.
+The manually triggered **Release CI (isolated)** GitHub Actions workflow runs the same unit and JavaScript regressions on a standard Ubuntu runner, builds a fresh standalone Docker Compose container, verifies health, user, read-only filesystem, loopback binding, disabled FGC and named volume, runs the real browser smoke, forcibly recreates the container and verifies the same volume preserved the state. All data are invented and the isolated Compose project is removed at the end. There is no automatic CI trigger: start a run only when included CI allowance is confirmed. No production deployment, private app data, integration secrets, or public listener is used. The Docker, browser and persistence smoke tests [passed for the branded release code](https://github.com/d00vy/backlog-buster-library/actions/runs/53039866506).
 
 ## Licensing and dependencies
 
