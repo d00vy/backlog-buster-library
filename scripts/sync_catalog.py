@@ -34,6 +34,12 @@ def merge_catalog(existing,new):
         previous=old.get(g['id'])
         if previous and g['priority']=='Unranked' and previous.get('priority') in RANKED:
             g={**g,'priority':previous['priority']}
+        # Launcher refreshes must not discard compatibility evidence or manual choices.
+        if previous:
+            g={**g}
+            for field in ('play_evidence','play_modes'):
+                if field in previous and field not in g:
+                    g[field]=previous[field]
         old[g['id']]=g
     games=list(old.values())
     merged={**new,'games':games}

@@ -53,3 +53,68 @@ Steam's local cloud-storage format is not a documented stable integration contra
 Polling is disabled by default. For a trusted compatible [Free Games Claimer](https://github.com/feldorn/free-games-claimer) deployment, set `FGC_URL` in your private environment to its HTTPS base URL and `FGC_POLL_SECONDS` if needed (default 86400, minimum 300).
 
 The app reads only the documented successful-claims activity endpoint `GET /api/activity?limit=250`; verify your build supports it. TLS is verified, redirects refused and responses bounded. Claims are separate from verified owned games. Poll failures do not add titles. A checked non-PC exclusion is retired when a corresponding PC title is imported.
+
+## Play mode evidence
+
+The library and recommendation filters independently support **Handheld**, **Desktop**, **Couch / streamed**, and review queues for unknown suitability. Any play mode retains the existing unfiltered behavior. Play modes are not exclusive; they do not affect priority, completion status or recommendation rotation rules.
+
+- Handheld: Steam Deck Verified (which covers Deck input even if a generic store listing says partial), or Playable with recorded full controller support. Playable can need extra setup; Deck ratings only apply to the specific Steam version. Other stores need a manual suitability choice based on testing. Unsupported or explicitly no controller support excludes handheld automatically.
+- Desktop: recorded full keyboard/mouse support, or manual Yes. This does not certify hardware requirements. Unknown is not assumed to mean desktop.
+- Couch: recorded full controller support (or Deck Verified without contradictory input evidence). This is a recommendation for controller-friendly play, not a guarantee of Moonlight streaming compatibility, controller mapping or legibility.
+
+Use **Auto**, **Yes** or **No** independently per storefront in the card's mode details. Manual Yes/No overrides automatic evidence. The filter matches the same storefront copy when combined with an ownership filter. Without a store filter, any matching copy makes the grouped title eligible; unknown review lists only groups without a matching Yes and with at least one unknown copy. Evidence never carries across versions.
+
+Import an exact-ID evidence file using **Import catalog / backup / mode evidence** (obtain IDs from your private exported catalog):
+
+```json
+{
+  "schema": 1,
+  "play_mode_evidence": [
+    {
+      "id": "demo-1",
+      "play_evidence": {
+        "deck": "verified",
+        "controller": "full",
+        "keyboard": "full",
+        "source": "Fictional example only",
+        "checked": "2027-01-01"
+      }
+    },
+    {
+      "id": "demo-3",
+      "play_evidence": {
+        "controller": "none",
+        "keyboard": "full",
+        "source": "Fictional example only",
+        "checked": "2027-01-01"
+      }
+    },
+    {
+      "id": "demo-4",
+      "play_evidence": {
+        "deck": "playable",
+        "controller": "full",
+        "source": "Fictional example only",
+        "checked": "2027-01-01"
+      }
+    }
+  ]
+}
+````
+
+The [synthetic evidence file](../examples/play-mode-evidence.synthetic.json) is for use with the fictional catalog only. Each record requires a unique store ID, a source description (max 300 characters) and checked date (YYYY-MM-DD). Include at least one of `deck` (Steam only: verified/playable/unsupported/unknown), `controller` (full/partial/none/unknown), or `keyboard` (full/none/unknown). Evidence is replaced per explicitly included ID; omission leaves other records untouched. Malformed matched rows or duplicate IDs reject the entire import. Unmatched IDs (such as hidden Steam titles) are skipped and counted; an entirely unmatched import is rejected. Review the specific store listing or [Valve's Deck compatibility criteria](https://www.steamdeck.com/en/verified); no remote lookup or cross-store inference is performed. Keep your real files private. Normal launcher refreshes retain existing evidence and manual choices when those fields are omitted. Backups include both fields; older schema-1 files still import normally.
+
+For travel, verify actual offline launch with network disconnected, installation, controls and saves on the target device. A Deck rating does not imply offline availability or cloud-save support. This tool does not launch games, test hardware, sync saves, or change launchers. The server requires connectivity; downloading a backup is separate from any offline game preparation.
+
+### Optional local Steam evidence exporter
+
+For Steam installations using the observed sharded appinfo cache format, generate a private evidence file without an API call or API key:
+
+```sh
+python3 scripts/export_steam_play_modes.py \
+  --steam-export /path/to/steam_library.json \
+  --appinfo-dir ~/.steam/steam/appcache/appinfo \
+  --output my-play-mode-evidence.json
+```
+
+Use the same owned-games export that you used to build the catalog. Import the resulting file after the catalog is present. It reads only the explicit local directory and only exports matching owned app IDs plus Deck/controller fields. Absent, unreadable, conflicting, or unsupported-format records are omitted. Missing fields in a readable record are marked unknown; evidence reflects the cache at extraction, not a live compatibility check. Steam's binary format is undocumented and may change. Keyboard/mouse evidence is not inferred from missing controller flags or even an explicit no-controller listing (other inputs, including VR, may be required). Use a manual Desktop Yes or imported keyboard/mouse support to populate that mode; the Steam cache alone does not provide universal desktop suitability. Keep the output private; the exporter refuses to overwrite an existing file. No appinfo blobs, account identifiers or credentials are included.

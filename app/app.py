@@ -20,9 +20,30 @@ def save(s):
 def valid_non_pc(records):
     return isinstance(records,list) and len(records)<=2000 and all(isinstance(r,dict) and set(r)=={'title','service','reason','checked'} and isinstance(r.get('title'),str) and bool(r['title'].strip()) and len(r['title'])<=500 and r.get('service')=='Epic' and isinstance(r.get('reason'),str) and bool(r['reason'].strip()) and len(r['reason'])<=500 and isinstance(r.get('checked'),str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}',r['checked']) is not None for r in records)
 
+def valid_mode_fields(game):
+    """Optional per-store evidence and manual choices; old schema 1 remains valid."""
+    if 'play_evidence' in game:
+        evidence = game['play_evidence']
+        if (not isinstance(evidence, dict) or
+                set(evidence) - {'deck', 'controller', 'keyboard', 'source', 'checked'} or
+                not ({'deck', 'controller', 'keyboard'} & set(evidence)) or
+                ('deck' in evidence and (game.get('store') != 'Steam' or
+                    evidence['deck'] not in ['verified', 'playable', 'unsupported', 'unknown'])) or
+                ('controller' in evidence and evidence['controller'] not in ['full', 'partial', 'none', 'unknown']) or
+                ('keyboard' in evidence and evidence['keyboard'] not in ['full', 'none', 'unknown']) or
+                not isinstance(evidence.get('source'), str) or not evidence['source'].strip() or
+                len(evidence['source']) > 300 or not isinstance(evidence.get('checked'), str) or
+                not re.fullmatch(r'\d{4}-\d{2}-\d{2}', evidence['checked'])):
+            return False
+    if 'play_modes' in game:
+        modes = game['play_modes']
+        if not isinstance(modes, dict) or any(k not in {'handheld', 'desktop', 'couch'} or type(v) is not bool for k, v in modes.items()):
+            return False
+    return True
+
 def valid(x):
     c=x.get('catalog',{});g=c.get('games',[]);pr=x.get('progress',{})
-    return x.get('schema')==1 and c.get('schema')==1 and ('non_pc_claims' not in c or valid_non_pc(c['non_pc_claims'])) and isinstance(g,list) and len(g)<20000 and all(isinstance(i,dict) and isinstance(i.get('id'),str) and len(i['id'])<180 and isinstance(i.get('title'),str) and len(i['title'])<1000 and i.get('store') in ['Epic','GOG','Amazon','Steam'] and i.get('priority') in ['Should Definitely Play','Worth Trying','Maybe Someday','Probably Not Interested','Unranked'] and isinstance(i.get('tags'),list) and all(isinstance(t,str) for t in i['tags']) and isinstance(i.get('history'),bool) for i in g) and len(set(i['id'] for i in g))==len(g) and isinstance(pr,dict) and all(isinstance(p,dict) and p.get('status') in ['Backlog','Playing','Finished','Played / unknown','Parked','Dropped'] and isinstance(p.get('date'),str) for p in pr.values())
+    return x.get('schema')==1 and c.get('schema')==1 and ('non_pc_claims' not in c or valid_non_pc(c['non_pc_claims'])) and isinstance(g,list) and len(g)<20000 and all(isinstance(i,dict) and isinstance(i.get('id'),str) and len(i['id'])<180 and isinstance(i.get('title'),str) and len(i['title'])<1000 and i.get('store') in ['Epic','GOG','Amazon','Steam'] and i.get('priority') in ['Should Definitely Play','Worth Trying','Maybe Someday','Probably Not Interested','Unranked'] and isinstance(i.get('tags'),list) and all(isinstance(t,str) for t in i['tags']) and isinstance(i.get('history'),bool) and valid_mode_fields(i) for i in g) and len(set(i['id'] for i in g))==len(g) and isinstance(pr,dict) and all(isinstance(p,dict) and p.get('status') in ['Backlog','Playing','Finished','Played / unknown','Parked','Dropped'] and isinstance(p.get('date'),str) for p in pr.values())
 ALLOWED_HOSTS = {h.strip().lower() for h in os.environ.get('BACKLOG_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if h.strip()}
 class Handler(BaseHTTPRequestHandler):
     def allowed_host(self):

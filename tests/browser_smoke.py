@@ -89,14 +89,59 @@ def smoke(url, restart=None):
             assert len(first.union(second)) == 6, (first, second)
             # Save an actual manual status through the browser.
             page.locator("#query").fill("Clockwork Orchard")
-            page.locator("#library select").select_option("Finished")
+            page.locator("#library select[data-game]").select_option("Finished")
             expect(page.locator("#notice")).to_have_text("Status saved.")
             expect(page.locator("#library")).to_contain_text("No matching games")
             page.locator("#status").select_option("Finished")
-            expect(page.locator("#library select")).to_have_value("Finished")
+            expect(page.locator("#library select[data-game]")).to_have_value("Finished")
             # A repeat import preserves existing manual status and creates no duplicates.
             import_fixture(page, path, 0)
-            expect(page.locator("#library select")).to_have_value("Finished")
+            expect(page.locator("#library select[data-game]")).to_have_value("Finished")
+            # Local evidence import, overlapping mode filters and exact-store matching.
+            mode_path = ROOT / "examples/play-mode-evidence.synthetic.json"
+            with page.expect_file_chooser() as picker:
+                page.locator("#importBtn").click()
+            picker.value.set_files(str(mode_path))
+            expect(page.locator("#notice")).to_contain_text("3 store entries updated")
+            page.locator("#pickMode").select_option("handheld")
+            expect(page.locator("#picks h3")).to_have_count(2)
+            page.locator("#pickStore").select_option("Epic")
+            expect(page.locator("#picks h3")).to_have_count(0)
+            page.locator("#pickStore").select_option("")
+            page.locator("#pickMode").select_option("desktop")
+            expect(page.locator("#picks h3")).to_have_count(1)
+            page.locator("#pickMode").select_option("couch")
+            expect(page.locator("#picks h3")).to_have_count(2)
+            page.locator("#query").fill("Midnight Cartographer")
+            page.locator("#status").select_option("queue")
+            page.locator("#libraryMode").select_option("handheld")
+            expect(page.locator("#library h3")).to_have_count(1)
+            page.locator("#store").select_option("Epic")
+            expect(page.locator("#library h3")).to_have_count(0)
+            page.locator("#libraryMode").select_option("handheld-unknown")
+            expect(page.locator("#library h3")).to_have_count(1)
+            page.locator("#library summary").click()
+            page.locator('#library select[data-id="demo-2"][data-mode="handheld"]').select_option("yes")
+            expect(page.locator("#notice")).to_have_text("Play mode saved.")
+            expect(page.locator("#library h3")).to_have_count(0)
+            page.locator("#libraryMode").select_option("handheld")
+            expect(page.locator("#library h3")).to_have_count(1)
+            # A legacy re-import must preserve both evidence and the explicit override.
+            import_fixture(page, path, 0)
+            state_with_modes = get_json(url, "/api/state")
+            by_id = {game["id"]: game for game in state_with_modes["catalog"]["games"]}
+            assert by_id["demo-1"]["play_evidence"]["deck"] == "verified"
+            assert by_id["demo-2"]["play_modes"]["handheld"] is True
+            # Real browser narrow-width filter/card controls stay within the viewport.
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.locator("#library summary").click()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            expect(page.locator('#library select[data-id="demo-2"][data-mode="handheld"]')).to_have_value("yes")
+            page.set_viewport_size({"width": 1280, "height": 920})
+            page.locator("#libraryMode").select_option("")
+            page.locator("#store").select_option("")
+            page.locator("#query").fill("Clockwork Orchard")
+            page.locator("#status").select_option("Finished")
             with page.expect_download() as download:
                 page.locator("#exportBtn").click()
             assert download.value.suggested_filename == "backlog-buster-backup.json"
@@ -115,9 +160,9 @@ def smoke(url, restart=None):
                 else:
                     route.continue_()
             page.route(route_pattern, fail_put)
-            page.locator("#library select").select_option("Playing")
+            page.locator("#library select[data-game]").select_option("Playing")
             expect(page.locator("#notice")).to_contain_text("Server save could not be confirmed")
-            expect(page.locator("#library select")).to_have_value("Finished")
+            expect(page.locator("#library select[data-game]")).to_have_value("Finished")
             assert get_json(url, "/api/state") == saved
             page.unroute(route_pattern, fail_put)
 
@@ -149,7 +194,14 @@ def smoke(url, restart=None):
             expect(page.locator("#mode")).to_have_text("Shared local server")
             page.locator("#query").fill("Clockwork Orchard")
             page.locator("#status").select_option("Finished")
-            expect(page.locator("#library select")).to_have_value("Finished")
+            expect(page.locator("#library select[data-game]")).to_have_value("Finished")
+            page.locator("#query").fill("Midnight Cartographer")
+            page.locator("#status").select_option("queue")
+            page.locator("#store").select_option("Epic")
+            page.locator("#libraryMode").select_option("handheld")
+            expect(page.locator("#library h3")).to_have_count(1)
+            page.locator("#library summary").click()
+            expect(page.locator('#library select[data-id="demo-2"][data-mode="handheld"]')).to_have_value("yes")
             assert not errors, errors
             print("Real browser smoke passed: file chooser, rotation, manual status, repeat import, JSON download, failed save, failed startup, persistence.")
             context.close()
