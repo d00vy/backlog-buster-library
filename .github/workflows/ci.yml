@@ -44,8 +44,8 @@ jobs:
       - name: Unit and JavaScript regressions
         run: |
           python3 -m unittest discover -v
-          node test_status.js
-          node test_persistence.js
+          node tests/test_status.js
+          node tests/test_persistence.js
       - name: Install test-only Chromium
         run: |
           python3 -m venv .ci-venv
@@ -68,7 +68,7 @@ jobs:
           docker compose config --quiet
           docker compose up --build -d
       - name: Validate running image, volume, browser, restart
-        run: .ci-venv/bin/python ci/compose_browser_smoke.py
+        run: .ci-venv/bin/python tests/compose_browser_smoke.py
       - name: Export only the tested image
         id: image
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

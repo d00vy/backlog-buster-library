@@ -1,12 +1,12 @@
 'use strict';
 // Zero-dependency regression test of the actual HTML served in the container.
-// Run: node test_status.js
+// Run: node tests/test_status.js
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
-const template=fs.readFileSync(path.join(__dirname,'page.template.html'),'utf8');
+const html=fs.readFileSync(path.join(__dirname,'..','app','index.html'),'utf8');
+const template=fs.readFileSync(path.join(__dirname,'..','app','page.template.html'),'utf8');
 const seed=html.match(/<script id="seed" type="application\/json">(.*?)<\/script>/s)[1];
 assert.equal(template.replace('__CATALOG__',seed),html,'template and served page must match');
 const actual=html.match(/<script>\s*('use strict';.*?)<\/script>/s)[1];

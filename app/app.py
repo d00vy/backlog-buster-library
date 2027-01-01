@@ -4,7 +4,7 @@ import json, os, pathlib, threading, tempfile, time, datetime, re
 import claims
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ROOT=pathlib.Path(__file__).resolve().parent
-DATA=pathlib.Path(os.environ.get('BACKLOG_DATA',ROOT/'data'))
+DATA=pathlib.Path(os.environ.get('BACKLOG_DATA',ROOT.parent/'data'))
 STATE=DATA/'state.json'
 LIMIT=15_000_000
 LOCK=threading.RLock()
