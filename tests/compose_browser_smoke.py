@@ -9,7 +9,7 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from browser_smoke import get_json, smoke, wait_health
+from tests.browser_smoke import get_json, smoke, wait_health
 
 
 def command(*args, output=False):

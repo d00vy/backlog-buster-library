@@ -13,7 +13,7 @@ import urllib.request
 
 from playwright.sync_api import expect, sync_playwright
 
-ROOT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 def local_url(url):
@@ -162,7 +162,7 @@ def local_process_smoke():
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]
         url = f"http://127.0.0.1:{port}"
-        process = subprocess.Popen([sys.executable, str(ROOT / "app.py")],
+        process = subprocess.Popen([sys.executable, str(ROOT / "app/app.py")],
             env={**os.environ, "BACKLOG_DATA": directory, "BACKLOG_BIND": "127.0.0.1",
                  "BACKLOG_PORT": str(port), "BACKLOG_ALLOWED_HOSTS": "127.0.0.1,localhost", "FGC_URL": ""},
             stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)

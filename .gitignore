@@ -9,3 +9,7 @@ my-catalog.json
 *.sqlite*
 *.log
 .ci-venv/
+*.bak-*
+steam_library*.json
+heroic_categories*.json
+steam_collections*.json

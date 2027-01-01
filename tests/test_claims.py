@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 import claims
 
-ROOT=pathlib.Path(__file__).resolve().parent
+ROOT=pathlib.Path(__file__).resolve().parents[1]
 
 class ClaimsTest(unittest.TestCase):
     def test_fixture_and_merge(self):

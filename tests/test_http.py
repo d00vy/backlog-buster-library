@@ -11,7 +11,7 @@ import unittest
 import urllib.error
 import urllib.request
 
-ROOT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 class HttpIntegration(unittest.TestCase):
@@ -30,7 +30,7 @@ class HttpIntegration(unittest.TestCase):
         env = {**os.environ, "BACKLOG_DATA": self.temp.name,
                "BACKLOG_BIND": "127.0.0.1", "BACKLOG_PORT": str(port),
                "BACKLOG_ALLOWED_HOSTS": "127.0.0.1,localhost", "FGC_URL": fgc}
-        self.process = subprocess.Popen([sys.executable, str(ROOT / "app.py")],
+        self.process = subprocess.Popen([sys.executable, str(ROOT / "app/app.py")],
                                         env=env, stdout=subprocess.DEVNULL,
                                         stderr=subprocess.STDOUT)
         for _ in range(100):

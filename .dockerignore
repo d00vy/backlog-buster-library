@@ -1,6 +1,7 @@
 **
-!app.py
-!claims.py
-!index.html
-!catalog.json
+!app/
+!app/app.py
+!app/claims.py
+!app/index.html
+!app/catalog.json
 !Dockerfile
