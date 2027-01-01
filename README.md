@@ -3,7 +3,7 @@
 A self-hosted, single-user game-library picker for people who want to play the games they already own.
 
 - Combine Epic, GOG, Amazon and Steam titles.
-- Filter your library and rotate three recommendations at a time.
+- Filter your library and rotate three recommendations at a time, including handheld, desktop and couch play modes.
 - Keep playing and finished status independent of ownership and playtime.
 - Optionally reconcile new Free Games Claimer activity against your owned library.
 - No runtime dependencies beyond Python and your browser.
@@ -34,6 +34,10 @@ python3 scripts/sync_catalog.py --url http://127.0.0.1:8097
 Import the exported JSON through the UI, or use the sync script to merge directly. Incoming metadata is refreshed, manual progress is preserved, and existing ranked priorities survive an Unranked import. Claims are not assumed to prove playable ownership. Steam games with more than 60 minutes of recorded playtime are marked **Played / unknown**, not Finished. Manual status takes precedence.
 
 See [Library and launcher tools](docs/library-tools.md) for Steam export, optional Free Games Claimer polling and separate dry-run category utilities.
+
+## Play modes
+
+Handheld, desktop and couch/streaming are overlapping filters. Entries remain unknown until supported by evidence or manually selected; no genre-based guesses. Open the mode details on a card for per-store Yes / No / Auto overrides, or import a local evidence file. See [Play mode evidence](docs/library-tools.md#play-mode-evidence).
 
 ## Backups
 

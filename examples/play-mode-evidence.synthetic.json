@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "play_mode_evidence": [
+    {
+      "id": "demo-1",
+      "play_evidence": {
+        "deck": "verified",
+        "controller": "full",
+        "keyboard": "full",
+        "source": "Fictional example only",
+        "checked": "2027-01-01"
+      }
+    },
+    {
+      "id": "demo-3",
+      "play_evidence": {
+        "controller": "none",
+        "keyboard": "full",
+        "source": "Fictional example only",
+        "checked": "2027-01-01"
+      }
+    },
+    {
+      "id": "demo-4",
+      "play_evidence": {
+        "deck": "playable",
+        "controller": "full",
+        "source": "Fictional example only",
+        "checked": "2027-01-01"
+      }
+    }
+  ]
+}

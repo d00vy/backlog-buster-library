@@ -12,7 +12,7 @@ assert.equal(template.replace('__CATALOG__',seed),html,'template and served page
 const actual=html.match(/<script>\s*('use strict';.*?)<\/script>/s)[1];
 // Load real page definitions through renderers without starting networking/event handlers.
 const definitions=actual.slice(0,actual.indexOf("$('claimsMore').onclick"));
-const fields={session:{value:''},mood:{value:''},pickStore:{value:''}};
+const fields={session:{value:''},mood:{value:''},pickStore:{value:''},pickMode:{value:''}};
 const sandbox={document:{getElementById:id=>id==='seed'?{textContent:seed}:fields[id]},localStorage:{getItem:()=>null}};
 vm.createContext(sandbox);
 vm.runInContext(definitions,sandbox);
@@ -123,3 +123,42 @@ const rotation=JSON.parse(vm.runInContext("(()=>{state={schema:1,catalog:{games:
 assert.equal(new Set([...rotation.one,...rotation.two,...rotation.three]).size,9);
 assert.deepEqual(rotation.kept,rotation.one);
 console.log('Rotation: 9 unique eligible titles across three consecutive batches; kept picks preserved.');
+
+// Mode eligibility, unknown review, store-specific grouping, manual overrides.
+const ev=(deck,controller,keyboard)=>({...(deck?{deck}:{}),...(controller?{controller}:{}),...(keyboard?{keyboard}:{}),source:'Fictional test',checked:'2027-01-01'});
+sandbox.modeGames=[
+ {...game('s','Overlap','Steam',0),play_evidence:ev('verified','full','full')},
+ game('e','Overlap','Epic',null),
+ {...game('g','Desk','GOG',null),play_evidence:ev(null,'none','full')},
+ {...game('p','Playable','Steam',0),play_evidence:ev('playable','full')},
+ {...game('u','Unknown','Steam',0),play_evidence:ev('unknown','partial')},
+ {...game('x','Unsupported','Steam',0),play_evidence:ev('unsupported','full')},
+ {...game('m','Manual','GOG',null),play_modes:{handheld:true,desktop:false,couch:false}},
+ {...game('f','Finished mode','Steam',90),play_evidence:ev('verified','full','full')}
+];
+vm.runInContext("state={schema:1,catalog:{schema:1,games:modeGames},progress:{},revision:0}",sandbox);
+const modes=(filter,store='')=>JSON.parse(vm.runInContext("JSON.stringify(groups().filter(a=>modeMatches(a,"+JSON.stringify(filter)+","+JSON.stringify(store)+")).map(a=>a.title))",sandbox));
+assert.deepEqual(modes('handheld'),['Overlap','Playable','Manual','Finished mode']);
+assert.deepEqual(modes('desktop'),['Overlap','Desk','Finished mode']);
+assert.deepEqual(modes('couch'),['Overlap','Playable','Unsupported','Finished mode']);
+assert.deepEqual(modes('handheld','Epic'),[]);
+assert.deepEqual(modes('handheld-unknown','Epic'),['Overlap']);
+assert.deepEqual(modes('handheld-unknown'),['Unknown']);
+fields.pickMode.value='handheld';
+assert.deepEqual(JSON.parse(vm.runInContext("JSON.stringify(groups().filter(candidate).map(a=>a.title))",sandbox)),['Overlap','Playable','Manual']);
+assert.equal(vm.runInContext("validCatalog(state.catalog)",sandbox),true);
+sandbox.evidenceRows=[{id:'e',play_evidence:ev(null,'full','full')}];
+assert.equal(vm.runInContext("mergeModeEvidence(modeGames,evidenceRows).games[1].play_evidence.controller",sandbox),'full');
+assert.equal(vm.runInContext("modeGames[1].play_evidence",sandbox),undefined);
+assert.throws(()=>vm.runInContext("mergeModeEvidence(modeGames,[{id:'e',play_evidence:{...modeGames[0].play_evidence}}])",sandbox),/Invalid play-mode evidence/);
+assert.throws(()=>vm.runInContext("mergeModeEvidence(modeGames,[{id:'bad',play_evidence:evidenceRows[0].play_evidence}])",sandbox),/No evidence IDs match/);
+assert.throws(()=>vm.runInContext("mergeModeEvidence(modeGames,[...evidenceRows,...evidenceRows])",sandbox),/unique store IDs/);
+assert.equal(vm.runInContext("mergeCatalogGames(modeGames,[{id:'m',priority:'Unranked'}]).all.get('m').play_modes.handheld",sandbox),true);
+assert.equal(vm.runInContext("mergeCatalogGames(modeGames,[{id:'s',priority:'Unranked'}]).all.get('s').play_evidence.deck",sandbox),'verified');
+console.log('Play modes: overlap, exact storefront, unknown/unsupported, manual override, status, evidence import and refresh passed.');
+
+assert.equal(vm.runInContext("mergeModeEvidence(modeGames,[...evidenceRows,{id:'missing',play_evidence:evidenceRows[0].play_evidence}]).skipped",sandbox),1);
+
+assert.equal(vm.runInContext('filterKey()',sandbox),JSON.stringify(['','','','handheld']));
+fields.pickMode.value='';
+assert.equal(vm.runInContext('filterKey()',sandbox),JSON.stringify(['','','']),'retain legacy unfiltered pick history');
